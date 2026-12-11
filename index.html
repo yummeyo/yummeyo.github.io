@@ -11,7 +11,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #faf7f5;
+      background: #fdf8f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     iframe {
       width: 100%;
@@ -19,18 +20,35 @@
       border: 0;
       display: block;
     }
-    .msg {
+    .loader {
       height: 100%;
-      display: grid;
-      place-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #5a4640;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #6b534c;
       font-size: 0.95rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #a64b63;
+      animation: pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
   </style>
 </head>
 <body>
-  <div id="status" class="msg">Loading...</div>
+  <div id="status" class="loader">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="statusText">Loading menu...</span>
+  </div>
+
   <iframe
     id="frame"
     title="Menu View"
@@ -40,24 +58,35 @@
   ></iframe>
 
   <script>
-    // Replace with your Base64-encoded target URL (btoa('https://.../exec'))
-   const ENCODED_DEST = btoa('https://script.google.com/macros/s/AKfycbwYaa-Z0p_52jcvHdWw1mMBGqWxu5KvSEj2BVwb5f40UJg8WA8lp_jIKXtow713XOnRJQ/exec');
+    // Replace with Base64-encoded full URL: e.g. btoa('https://script.google.com/macros/s/XYZ/exec')
+    const ENCODED_DEST = btoa('https://script.google.com/macros/s/AKfycbwYaa-Z0p_52jcvHdWw1mMBGqWxu5KvSEj2BVwb5f40UJg8WA8lp_jIKXtow713XOnRJQ/exec');
+    const GH_VISIT_KEY = 'GH_MENU_LAST_VISIT_V1';
 
     function decodeDest(b64) {
       try {
-        return atob(b64.trim());
+        return atob(String(b64 || '').trim());
       } catch (e) {
         return '';
       }
     }
 
+    function markGitHubVisit() {
+      try {
+        sessionStorage.setItem(GH_VISIT_KEY, String(Date.now()));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
     (function mountFrame() {
+      markGitHubVisit();
       const url = decodeDest(ENCODED_DEST);
       const frame = document.getElementById('frame');
       const status = document.getElementById('status');
+      const statusText = document.getElementById('statusText');
 
       if (!url || !/^https?:\/\//i.test(url)) {
-        status.textContent = 'Unavailable.';
+        statusText.textContent = 'Unavailable.';
         return;
       }
 
@@ -67,7 +96,7 @@
       };
 
       frame.onerror = function () {
-        status.textContent = 'Unable to load view.';
+        statusText.textContent = 'Unable to load view.';
       };
 
       frame.src = url;
