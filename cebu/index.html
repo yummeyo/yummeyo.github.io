@@ -3,47 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Opening Cebu Gallery...</title>
+  <title>Cebu Gallery</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: #fdf8f5;
-      color: #2a1c17;
-      text-align: center;
-      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    a {
-      color: #a64b63;
-      font-weight: 600;
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .loader {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #6b534c;
+      font-size: 0.95rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #a64b63;
+      animation: pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
   </style>
 </head>
 <body>
-  <div>
-    <p>Opening Cebu gallery...</p>
-    <p id="fallback" style="display:none; margin-top:12px;">
-      <a id="fallback-link" href="#">Tap here if you are not redirected</a>
-    </p>
+  <div id="status" class="loader">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="statusText">Loading Cebu gallery...</span>
   </div>
+
+  <iframe
+    id="frame"
+    title="Cebu Gallery"
+    style="display:none;"
+    allow="clipboard-write"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
 
   <script>
     // Replace YOUR_DEPLOYMENT_ID with your active Apps Script /exec deployment ID
-    const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzXqFsoOx_pC3q1khZJ3vatSS6NfAMGccN9WrUUY4EAKctAQEZ3qEodP0nNaOIn3Rxq0A/exec';
-    const TARGET_URL = `${BASE_EXEC_URL}?branch=cebu`;
+    const TARGET_URL = 'https://script.google.com/macros/s/AKfycbzXqFsoOx_pC3q1khZJ3vatSS6NfAMGccN9WrUUY4EAKctAQEZ3qEodP0nNaOIn3Rxq0A/exec?branch=cebu';
 
-    const fallbackLink = document.getElementById('fallback-link');
-    fallbackLink.href = TARGET_URL;
-    document.getElementById('fallback').style.display = 'block';
+    (function mountFrame() {
+      const frame = document.getElementById('frame');
+      const status = document.getElementById('status');
+      const statusText = document.getElementById('statusText');
 
-    try {
-      window.top.location.replace(TARGET_URL);
-    } catch (e) {
-      window.location.href = TARGET_URL;
-    }
+      if (!TARGET_URL || TARGET_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        statusText.textContent = 'Unavailable.';
+        return;
+      }
+
+      frame.onload = function () {
+        status.style.display = 'none';
+        frame.style.display = 'block';
+      };
+
+      frame.onerror = function () {
+        statusText.textContent = 'Unable to load view.';
+      };
+
+      frame.src = TARGET_URL;
+    })();
   </script>
 </body>
 </html>
