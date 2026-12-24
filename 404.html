@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found</title>
+  <style>
+    :root {
+      --bg: #faf7f4;
+      --surface: #ffffff;
+      --surface-soft: #f5efe9;
+      --text: #221d1a;
+      --muted: #6b625b;
+      --accent: #a64b63;
+      --accent-soft: #faeef2;
+      --border: #e6dfd8;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(34, 29, 26, 0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .path-box {
+      margin: 14px 0 20px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">404 • Subpath Not Found</span>
+    <h1 id="customHeading">We couldn’t find that page</h1>
+    <p id="customMessage">
+      The requested subpath does not exist on this site.
+    </p>
+    <div class="path-box" id="subpathDisplay">/</div>
+    <div class="actions" id="actionsWrap">
+      <a class="btn btn-primary" id="homeLink" href="./">Go to Home</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var pathname = window.location.pathname || '/';
+
+      // Detect repo base if hosted at https://<user>.github.io/<repo>/...
+      // When served from a custom domain or root, basePath is '/'
+      var segments = pathname.split('/').filter(Boolean);
+      var repoPrefix = '';
+      var subpathSegments = segments.slice();
+
+      // If you host under a project repo like /yummeyo.github.io/, set REPO_NAME if needed:
+      // var REPO_NAME = 'yummeyo.github.io';
+      var REPO_NAME = '';
+      if (REPO_NAME && subpathSegments[0] === REPO_NAME) {
+        repoPrefix = '/' + subpathSegments.shift();
+      }
+
+      var subpath = subpathSegments.join('/');
+      var slug = subpathSegments.length ? subpathSegments[subpathSegments.length - 1] : '';
+      var homeUrl = (repoPrefix || '') + '/';
+
+      var headingEl = document.getElementById('customHeading');
+      var messageEl = document.getElementById('customMessage');
+      var pathEl = document.getElementById('subpathDisplay');
+      var homeLinkEl = document.getElementById('homeLink');
+      var actionsEl = document.getElementById('actionsWrap');
+
+      homeLinkEl.href = homeUrl || '/';
+      pathEl.textContent = '/' + subpath;
+
+      if (!subpath) {
+        headingEl.textContent = 'Page Not Found';
+        messageEl.textContent = 'This address is not available. Return to the main catalog to browse.';
+        return;
+      }
+
+      // Custom message tailored to the subpath
+      headingEl.textContent = 'Subpath "' + subpath + '" is not available';
+      messageEl.textContent =
+        'No direct page was found under "' + subpath + '". Check the link or return to the main page.';
+
+      // Optional helper button if you want to try ?branch=<slug> on your index page
+      if (slug) {
+        var tryBranchBtn = document.createElement('a');
+        tryBranchBtn.className = 'btn btn-secondary';
+        tryBranchBtn.href = (homeUrl || '/') + '?branch=' + encodeURIComponent(slug.toLowerCase());
+        tryBranchBtn.textContent = 'Try ?branch=' + slug.toLowerCase();
+        actionsEl.appendChild(tryBranchBtn);
+      }
+    })();
+  </script>
+</body>
+</html>
