@@ -86,8 +86,8 @@
       const subpath = getSubpath();
       const url = new URL(BASE_EXEC_URL);
       if (subpath) {
-        //url.searchParams.set('branch', subpath);
-        url.searchParams.set('branch', 'tn01');
+        url.searchParams.set('branch', subpath);
+        //url.searchParams.set('branch', 'tn01');
       }
 
       if (subpath) {
