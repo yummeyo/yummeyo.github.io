@@ -3,179 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page Not Found</title>
+  <title>Cake Catalog</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/CS00.jpg">
   <style>
-    :root {
-      --bg: #faf7f4;
-      --surface: #ffffff;
-      --surface-soft: #f5efe9;
-      --text: #221d1a;
-      --muted: #6b625b;
-      --accent: #a64b63;
-      --accent-soft: #faeef2;
-      --border: #e6dfd8;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .card {
+      padding: 0;
       width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 8px 24px rgba(34, 29, 26, 0.06);
+      height: 100%;
+      overflow: hidden;
+      background: #fdf8f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
-
-    h1 {
-      margin: 0 0 10px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
-      color: var(--text);
-    }
-
-    p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    .path-box {
-      margin: 14px 0 20px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      color: var(--text);
-      word-break: break-all;
-    }
-
-    .actions {
+    .loader {
+      height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      flex-wrap: wrap;
+      color: #6b534c;
+      font-size: 0.95rem;
     }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #a64b63;
+      animation: pulse 1s infinite ease-in-out;
     }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <span class="badge">404 • Subpath Not Found</span>
-    <h1 id="customHeading">We couldn’t find that page</h1>
-    <p id="customMessage">
-      The requested subpath does not exist on this site.
-    </p>
-    <div class="path-box" id="subpathDisplay">/</div>
-    <div class="actions" id="actionsWrap">
-      <a class="btn btn-primary" id="homeLink" href="./">Go to Home</a>
-    </div>
-  </main>
+  <div id="status" class="loader">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="statusText">Loading cake catalog...</span>
+  </div>
+
+  <iframe
+    id="frame"
+    title="Cake Catalog"
+    style="display:none;"
+    allow="clipboard-write"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
 
   <script>
-    (function () {
-      var pathname = window.location.pathname || '/';
+    const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOVhzuMkA1AtvAuwOjnW30Wo6QqWcV7oPoq_zRQCn2moiOZrOVA9I9x1YiPfmmmLbM8A/exec';
+    const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
 
-      // Detect repo base if hosted at https://<user>.github.io/<repo>/...
-      // When served from a custom domain or root, basePath is '/'
-      var segments = pathname.split('/').filter(Boolean);
-      var repoPrefix = '';
-      var subpathSegments = segments.slice();
+    function extractBranchFromPath() {
+      const pathname = window.location.pathname || '/';
+      const segments = pathname.split('/').filter(Boolean);
 
-      // If you host under a project repo like /yummeyo.github.io/, set REPO_NAME if needed:
-      // var REPO_NAME = 'yummeyo.github.io';
-      var REPO_NAME = '';
-      if (REPO_NAME && subpathSegments[0] === REPO_NAME) {
-        repoPrefix = '/' + subpathSegments.shift();
+      if (REPO_NAME && segments[0] === REPO_NAME) {
+        segments.shift();
       }
 
-      var subpath = subpathSegments.join('/');
-      var slug = subpathSegments.length ? subpathSegments[subpathSegments.length - 1] : '';
-      var homeUrl = (repoPrefix || '') + '/';
+      if (!segments.length) return '';
+      return decodeURIComponent(segments[segments.length - 1] || '').trim().toLowerCase();
+    }
 
-      var headingEl = document.getElementById('customHeading');
-      var messageEl = document.getElementById('customMessage');
-      var pathEl = document.getElementById('subpathDisplay');
-      var homeLinkEl = document.getElementById('homeLink');
-      var actionsEl = document.getElementById('actionsWrap');
+    (function mountFrame() {
+      const frame = document.getElementById('frame');
+      const status = document.getElementById('status');
+      const statusText = document.getElementById('statusText');
 
-      homeLinkEl.href = homeUrl || '/';
-      pathEl.textContent = '/' + subpath;
-
-      if (!subpath) {
-        headingEl.textContent = 'Page Not Found';
-        messageEl.textContent = 'This address is not available. Return to the main catalog to browse.';
+      if (!BASE_EXEC_URL || BASE_EXEC_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        statusText.textContent = 'Unavailable.';
         return;
       }
 
-      // Custom message tailored to the subpath
-      headingEl.textContent = 'Subpath "' + subpath + '" is not available';
-      messageEl.textContent =
-        'No direct page was found under "' + subpath + '". Check the link or return to the main page.';
+      const branchSlug = extractBranchFromPath();
+      const targetUrl = branchSlug
+        ? BASE_EXEC_URL + '?branch=' + encodeURIComponent(branchSlug)
+        : BASE_EXEC_URL;
 
-      // Optional helper button if you want to try ?branch=<slug> on your index page
-      if (slug) {
-        var tryBranchBtn = document.createElement('a');
-        tryBranchBtn.className = 'btn btn-secondary';
-        tryBranchBtn.href = (homeUrl || '/') + '?branch=' + encodeURIComponent(slug.toLowerCase());
-        tryBranchBtn.textContent = 'Try ?branch=' + slug.toLowerCase();
-        actionsEl.appendChild(tryBranchBtn);
+      if (branchSlug) {
+        document.title = branchSlug.toUpperCase() + ' — Cake Catalog';
       }
+
+      frame.onload = function () {
+        status.style.display = 'none';
+        frame.style.display = 'block';
+      };
+
+      frame.onerror = function () {
+        statusText.textContent = 'Unable to load view.';
+      };
+
+      frame.src = targetUrl;
     })();
   </script>
 </body>
