@@ -62,7 +62,7 @@
     const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOVhzuMkA1AtvAuwOjnW30Wo6QqWcV7oPoq_zRQCn2moiOZrOVA9I9x1YiPfmmmLbM8A/exec';
     const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
 
-    function extractBranchFromPath() {
+    function getSubpath() {
       const pathname = window.location.pathname || '/';
       const segments = pathname.split('/').filter(Boolean);
 
@@ -70,8 +70,7 @@
         segments.shift();
       }
 
-      if (!segments.length) return '';
-      return decodeURIComponent(segments[segments.length - 1] || '').trim().toLowerCase();
+      return decodeURIComponent(segments.join('/')).trim().toLowerCase();
     }
 
     (function mountFrame() {
@@ -84,13 +83,15 @@
         return;
       }
 
-      const branchSlug = extractBranchFromPath();
-      const targetUrl = branchSlug
-        ? BASE_EXEC_URL + '?branch=' + encodeURIComponent(branchSlug)
-        : BASE_EXEC_URL;
+      const subpath = getSubpath();
+      const url = new URL(BASE_EXEC_URL);
+      if (subpath) {
+        //url.searchParams.set('branch', subpath);
+        url.searchParams.set('branch', 'tn01');
+      }
 
-      if (branchSlug) {
-        document.title = branchSlug.toUpperCase() + ' — Cake Catalog';
+      if (subpath) {
+        document.title = subpath.toUpperCase() + ' — Cake Catalog';
       }
 
       frame.onload = function () {
@@ -102,7 +103,7 @@
         statusText.textContent = 'Unable to load view.';
       };
 
-      frame.src = targetUrl;
+      frame.src = url.toString();
     })();
   </script>
 </body>
