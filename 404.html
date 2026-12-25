@@ -105,9 +105,11 @@
 
         if (data.title) {
           document.title = data.title;
+          console.log(document.title)
         }
         if (data.iconUrl) {
           updateFavicon(data.iconUrl);
+          console.log(data.iconUrl)
         }
       } catch (err) {
         // Keep fallback title/icon on network error
