@@ -62,7 +62,23 @@
     const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOVhzuMkA1AtvAuwOjnW30Wo6QqWcV7oPoq_zRQCn2moiOZrOVA9I9x1YiPfmmmLbM8A/exec';
     const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
     const IMG_BASE_URL = 'https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/';
-    
+    const DEFAULT_FAVICON_URL = IMG_BASE_URL + 'CS00.jpg';
+
+    function updateFavicon(url) {
+      let link = document.getElementById('faviconLink') || document.querySelector('link[rel~="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.id = 'faviconLink';
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.onerror = function () {
+        link.onerror = null;
+        link.href = DEFAULT_FAVICON_URL;
+      };
+      link.href = url || DEFAULT_FAVICON_URL;
+    }
+
     function getSubpath() {
       const pathname = window.location.pathname || '/';
       const segments = pathname.split('/').filter(Boolean);
@@ -73,6 +89,22 @@
 
       return decodeURIComponent(segments.join('/')).trim().toLowerCase();
     }
+
+    window.addEventListener('message', function (event) {
+      const data = event && event.data;
+      if (!data || data.type !== 'CATALOG_META') return;
+
+      const supplierName = String(data.supplierName || '').trim();
+      const supplierCode = String(data.supplierCode || '').trim();
+
+      if (supplierName) {
+        document.title = supplierName;
+      }
+
+      if (supplierCode) {
+        updateFavicon(IMG_BASE_URL + encodeURIComponent(supplierCode) + '.jpg');
+      }
+    });
 
     (function mountFrame() {
       const frame = document.getElementById('frame');
@@ -88,15 +120,7 @@
       const url = new URL(BASE_EXEC_URL);
       if (subpath) {
         url.searchParams.set('branch', subpath);
-        //url.searchParams.set('branch', 'tn01');
-      }
-
-      if (subpath) {
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
-        const faviconEl = document.getElementById('faviconLink');
-         if (faviconEl) {
-          faviconEl.href = IMG_BASE_URL + encodeURIComponent(subpath.toLowerCase()) + '00.jpg';
-       }
       }
 
       frame.onload = function () {
