@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cake Catalog</title>
-  <link rel="icon" href="https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/CS00.jpg">
+  <link id="faviconLink" rel="icon" href="https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/CS00.jpg">
   <style>
     html, body {
       margin: 0;
@@ -61,7 +61,8 @@
   <script>
     const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOVhzuMkA1AtvAuwOjnW30Wo6QqWcV7oPoq_zRQCn2moiOZrOVA9I9x1YiPfmmmLbM8A/exec';
     const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
-
+    const IMG_BASE_URL = 'https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/';
+    
     function getSubpath() {
       const pathname = window.location.pathname || '/';
       const segments = pathname.split('/').filter(Boolean);
@@ -92,6 +93,10 @@
 
       if (subpath) {
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
+        const faviconEl = document.getElementById('faviconLink');
+         if (faviconEl) {
+          faviconEl.href = IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '00.jpg';
+       }
       }
 
       frame.onload = function () {
