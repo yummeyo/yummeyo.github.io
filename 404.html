@@ -95,7 +95,7 @@
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
         const faviconEl = document.getElementById('faviconLink');
          if (faviconEl) {
-          faviconEl.href = IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '00.jpg';
+          faviconEl.href = IMG_BASE_URL + encodeURIComponent(subpath.toLowerCase()) + '00.jpg';
        }
       }
 
