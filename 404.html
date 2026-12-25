@@ -75,7 +75,7 @@
       return decodeURIComponent(segments.join('/')).trim().toLowerCase();
     }
 
-    function updateFavicon(url) {
+    function setFaviconHref(url) {
       let link = document.getElementById('faviconLink') || document.querySelector('link[rel~="icon"]');
       if (!link) {
         link = document.createElement('link');
@@ -83,37 +83,39 @@
         link.rel = 'icon';
         document.head.appendChild(link);
       }
-      link.onerror = function () {
-        link.onerror = null;
-        link.href = DEFAULT_FAVICON_URL;
-      };
-      link.href = url || DEFAULT_FAVICON_URL;
+      link.href = url;
     }
 
-    async function applyDynamicMetaFromApi(subpath) {
-      if (!subpath) return;
-
-      const metaUrl = new URL(BASE_EXEC_URL);
-      metaUrl.searchParams.set('action', 'meta');
-      metaUrl.searchParams.set('branch', subpath);
-
-      try {
-        const res = await fetch(metaUrl.toString(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.ok) return;
-
-        if (data.title) {
-          document.title = data.title;
-          console.log(document.title)
-        }
-        if (data.iconUrl) {
-          updateFavicon(data.iconUrl);
-          console.log(data.iconUrl)
-        }
-      } catch (err) {
-        // Keep fallback title/icon on network error
+    function resolveSubpathFavicon(subpath) {
+      if (!subpath) {
+        setFaviconHref(DEFAULT_FAVICON_URL);
+        return;
       }
+
+      // Check candidate filenames in order; if none exist, keep DEFAULT_FAVICON_URL
+      const candidates = [
+        IMG_BASE_URL + encodeURIComponent(subpath) + '.jpg',
+        IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '.jpg',
+        IMG_BASE_URL + encodeURIComponent(subpath) + '00.jpg',
+        IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '00.jpg'
+      ];
+
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) {
+          setFaviconHref(DEFAULT_FAVICON_URL);
+          return;
+        }
+        const candidateUrl = candidates[idx++];
+        const probe = new Image();
+        probe.onload = function () {
+          setFaviconHref(candidateUrl);
+        };
+        probe.onerror = tryNext;
+        probe.src = candidateUrl;
+      }
+
+      tryNext();
     }
 
     (function mountFrame() {
@@ -131,7 +133,7 @@
       if (subpath) {
         url.searchParams.set('branch', subpath);
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
-        applyDynamicMetaFromApi(subpath);
+        resolveSubpathFavicon(subpath);
       }
 
       frame.onload = function () {
@@ -148,5 +150,3 @@
   </script>
 </body>
 </html>
-
-*(Note: After deploying the updated `BranchRoute.gs` as a new web app version, make sure the deployment access allows anonymous `fetch()` calls from GitHub Pages if visitors aren't pre-authenticated.)*
