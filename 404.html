@@ -60,9 +60,20 @@
 
   <script>
     const BASE_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyOVhzuMkA1AtvAuwOjnW30Wo6QqWcV7oPoq_zRQCn2moiOZrOVA9I9x1YiPfmmmLbM8A/exec';
-        const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
+    const REPO_NAME = ''; // Set if hosted under a project subpath like 'yummeyo.github.io'
     const IMG_BASE_URL = 'https://raw.githubusercontent.com/yummeyo/yummeyo.github.io/main/img/';
     const DEFAULT_FAVICON_URL = IMG_BASE_URL + 'CS00.jpg';
+
+    function getSubpath() {
+      const pathname = window.location.pathname || '/';
+      const segments = pathname.split('/').filter(Boolean);
+
+      if (REPO_NAME && segments[0] === REPO_NAME) {
+        segments.shift();
+      }
+
+      return decodeURIComponent(segments.join('/')).trim().toLowerCase();
+    }
 
     function updateFavicon(url) {
       let link = document.getElementById('faviconLink') || document.querySelector('link[rel~="icon"]');
@@ -79,32 +90,29 @@
       link.href = url || DEFAULT_FAVICON_URL;
     }
 
-    function getSubpath() {
-      const pathname = window.location.pathname || '/';
-      const segments = pathname.split('/').filter(Boolean);
+    async function applyDynamicMetaFromApi(subpath) {
+      if (!subpath) return;
 
-      if (REPO_NAME && segments[0] === REPO_NAME) {
-        segments.shift();
+      const metaUrl = new URL(BASE_EXEC_URL);
+      metaUrl.searchParams.set('action', 'meta');
+      metaUrl.searchParams.set('branch', subpath);
+
+      try {
+        const res = await fetch(metaUrl.toString(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (data.title) {
+          document.title = data.title;
+        }
+        if (data.iconUrl) {
+          updateFavicon(data.iconUrl);
+        }
+      } catch (err) {
+        // Keep fallback title/icon on network error
       }
-
-      return decodeURIComponent(segments.join('/')).trim().toLowerCase();
     }
-
-    window.addEventListener('message', function (event) {
-      const data = event && event.data;
-      if (!data || data.type !== 'CATALOG_META') return;
-
-      const supplierName = String(data.supplierName || '').trim();
-      const supplierCode = String(data.supplierCode || '').trim();
-
-      if (supplierName) {
-        document.title = supplierName;
-      }
-
-      if (supplierCode) {
-        updateFavicon(IMG_BASE_URL + encodeURIComponent(supplierCode) + '.jpg');
-      }
-    });
 
     (function mountFrame() {
       const frame = document.getElementById('frame');
@@ -121,6 +129,7 @@
       if (subpath) {
         url.searchParams.set('branch', subpath);
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
+        applyDynamicMetaFromApi(subpath);
       }
 
       frame.onload = function () {
@@ -137,3 +146,5 @@
   </script>
 </body>
 </html>
+
+*(Note: After deploying the updated `BranchRoute.gs` as a new web app version, make sure the deployment access allows anonymous `fetch()` calls from GitHub Pages if visitors aren't pre-authenticated.)*
