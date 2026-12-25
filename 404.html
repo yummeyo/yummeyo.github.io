@@ -75,6 +75,14 @@
       return decodeURIComponent(segments.join('/')).trim().toLowerCase();
     }
 
+    function buildSubpathImageName(subpath) {
+      const clean = String(subpath || '').trim().toLowerCase();
+      if (!clean) return '';
+      const firstTwo = clean.slice(0, 2);
+      const lastOne = clean.slice(-1);
+      return firstTwo + lastOne + '.jpg';
+    }
+
     function setFaviconHref(url) {
       let link = document.getElementById('faviconLink') || document.querySelector('link[rel~="icon"]');
       if (!link) {
@@ -83,40 +91,7 @@
         link.rel = 'icon';
         document.head.appendChild(link);
       }
-      link.href = url;
-    }
-
-    function resolveSubpathFavicon(subpath) {
-      if (!subpath) {
-        setFaviconHref(DEFAULT_FAVICON_URL);
-        return;
-      }
-
-      // Check candidate filenames in order; if none exist, keep DEFAULT_FAVICON_URL
-      const candidates = [
-        IMG_BASE_URL + encodeURIComponent(subpath) + '.jpg',
-        IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '.jpg',
-        IMG_BASE_URL + encodeURIComponent(subpath) + '00.jpg',
-        IMG_BASE_URL + encodeURIComponent(subpath.toUpperCase()) + '00.jpg',
-        IMG_BASE_URL + encodeURIComponent(subpath.toLowerCase()) + '00.jpg'
-      ];
-
-      let idx = 0;
-      function tryNext() {
-        if (idx >= candidates.length) {
-          setFaviconHref(DEFAULT_FAVICON_URL);
-          return;
-        }
-        const candidateUrl = candidates[idx++];
-        const probe = new Image();
-        probe.onload = function () {
-          setFaviconHref(candidateUrl);
-        };
-        probe.onerror = tryNext;
-        probe.src = candidateUrl;
-      }
-
-      tryNext();
+      link.href = url || DEFAULT_FAVICON_URL;
     }
 
     (function mountFrame() {
@@ -131,10 +106,14 @@
 
       const subpath = getSubpath();
       const url = new URL(BASE_EXEC_URL);
+
       if (subpath) {
         url.searchParams.set('branch', subpath);
         document.title = subpath.toUpperCase() + ' — Cake Catalog';
-        resolveSubpathFavicon(subpath);
+        const imageName = buildSubpathImageName(subpath);
+        if (imageName) {
+          setFaviconHref(IMG_BASE_URL + encodeURIComponent(imageName));
+        }
       }
 
       frame.onload = function () {
